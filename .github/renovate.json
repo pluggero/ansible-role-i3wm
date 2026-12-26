@@ -34,6 +34,10 @@
       "automerge": true,
       "automergeType": "pr",
       "minimumReleaseAge": "7 days"
+    },
+    {
+      "matchDatasources": ["github-runners"],
+      "automerge": false
     }
   ],
   "enabledManagers": [
