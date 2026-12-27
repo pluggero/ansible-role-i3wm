@@ -9,7 +9,8 @@
     {
       "matchManagers": ["github-actions", "pip_requirements"],
       "automerge": true,
-      "automergeType": "pr"
+      "automergeType": "pr",
+      "minimumReleaseAge": "7 days"
     },
     {
       "matchManagers": ["custom.regex", "ansible-galaxy"],
@@ -19,18 +20,28 @@
       "matchManagers": ["custom.regex"],
       "matchDepNames": ["python/cpython"],
       "automerge": true,
-      "automergeType": "pr"
+      "automergeType": "pr",
+      "minimumReleaseAge": "7 days"
     },
     {
        "matchManagers": ["ansible-galaxy", "custom.regex"],
-       "matchPackageNames": ["pluggero/ansible-role-nerdfonts", "pluggero.nerdfonts"],
+       "matchPackageNames": [
+         "pluggero/ansible-role-nerdfonts",
+         "pluggero.nerdfonts",
+         "https://github.com/pluggero/ansible-role-nerdfonts.git"
+       ],
        "groupName": "nerdfonts"
     },
     {
       "matchManagers": ["custom.regex"],
       "matchDepNames": ["/^pluggero\\/vagrant-.*-ansible$/"],
       "automerge": true,
-      "automergeType": "pr"
+      "automergeType": "pr",
+      "minimumReleaseAge": "7 days"
+    },
+    {
+      "matchDatasources": ["github-runners"],
+      "automerge": false
     }
   ],
   "enabledManagers": [
@@ -47,6 +58,12 @@
   "assignees": [
     "pluggero"
   ],
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "minimumReleaseAge": null,
+    "automerge": false,
+    "labels": ["security"]
+  },
   "customManagers": [
     {
       "customType": "regex",
@@ -54,7 +71,7 @@
         "/^meta/main\\.yml$/"
       ],
       "matchStrings": [
-        "- role: pluggero\\.nerdfonts\\s+version:\\s+(?<currentValue>[\\d\\.]+)"
+        "- role: pluggero\\.nerdfonts\\s+src:\\s+\\S+\\s+scm:\\s+git\\s+version:\\s+(?<currentValue>[\\d\\.]+)"
       ],
       "datasourceTemplate": "github-tags",
       "depNameTemplate": "pluggero/ansible-role-nerdfonts",

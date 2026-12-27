@@ -1,6 +1,8 @@
 ---
 dependencies:
   - role: pluggero.nerdfonts
+    src: https://github.com/pluggero/ansible-role-nerdfonts.git
+    scm: git
     version: 1.2.0
 
 galaxy_info:
@@ -10,7 +12,7 @@ galaxy_info:
   description: Installs a basic configuration of i3 Window Manager on various Linux distributions.
   company: Pluggramming
   license: license (MIT)
-  min_ansible_version: "2.10"
+  min_ansible_version: "2.11"
   platforms:
     - name: ArchLinux
       versions:

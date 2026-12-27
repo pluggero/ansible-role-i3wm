@@ -1,0 +1,475 @@
+---
+argument_specs:
+  main:
+    short_description: Installs a basic configuration of i3 Window Manager on various Linux distributions.
+    description: >-
+      Installs i3 Window Manager and i3blocks, and renders the i3 config and i3blocks config
+      from role variables (keybindings, colors, workspaces, monitors, application assignments,
+      and startup commands).
+    options:
+      i3wm_install_method:
+        type: str
+        required: false
+        default: "package"
+        choices:
+          - package
+        description: Installation method used to install i3. Currently only installation via the OS package manager is implemented.
+      i3wm_config_dir:
+        type: path
+        required: false
+        default: "{{ ansible_env.HOME }}/.config/i3"
+        description: Directory where the i3 config file and wallpaper/lockscreen images are stored.
+      i3wm_config_file:
+        type: path
+        required: false
+        default: "{{ i3wm_config_dir }}/config"
+        description: Path to the rendered i3 config file.
+      i3wm_i3blocks_config_dir:
+        type: path
+        required: false
+        default: "{{ ansible_env.HOME }}/.config/i3blocks"
+        description: Directory where the i3blocks config file is stored.
+      i3wm_i3blocks_scripts_dir:
+        type: path
+        required: false
+        default: "{{ i3wm_i3blocks_config_dir }}/scripts"
+        description: Directory where i3blocks status-bar scripts are stored.
+      i3wm_i3blocks_version:
+        type: str
+        required: false
+        default: "1.5"
+        description: >-
+          i3blocks version to install from source on Debian, since this version is not
+          available in the Debian repos. Not used on Arch Linux.
+      i3wm_i3blocks_reinstall_from_source:
+        type: bool
+        required: false
+        default: false
+        description: Force a from-source reinstall of i3blocks on Debian even if already installed.
+      i3wm_modifier:
+        type: str
+        required: false
+        default: "Mod4"
+        description: i3 modifier key used as the base for all keybindings (set $mod).
+      i3wm_enable_media_keys:
+        type: bool
+        required: false
+        default: true
+        description: Whether to bind the media/hardware keys defined in i3wm_keybindings_media.
+      i3wm_volume_step:
+        type: int
+        required: false
+        default: 5
+        description: Percentage to change the volume by on each volume keybinding press.
+      i3wm_brightness_step:
+        type: int
+        required: false
+        default: 5
+        description: Percentage to change the screen brightness by on each brightness keybinding press.
+      i3wm_disable_beep:
+        type: bool
+        required: false
+        default: true
+        description: Whether to disable the X bell/beep on startup.
+      i3wm_font:
+        type: dict
+        required: false
+        description: Font used for the i3 window titles and status bar.
+        options:
+          size:
+            type: int
+            required: false
+            default: 10
+            description: Font size.
+          family:
+            type: str
+            required: false
+            default: "Hack Nerd Font"
+            description: Font family name.
+      i3wm_focus_follows_mouse:
+        type: bool
+        required: false
+        default: true
+        description: Whether window focus follows the mouse pointer.
+      i3wm_wallpaper:
+        type: bool
+        required: false
+        default: true
+        description: Whether to set a wallpaper on startup using feh.
+      i3wm_wallpaper_image_local:
+        type: path
+        required: false
+        default: "files/wallpaper.jpg"
+        description: Path, relative to the role, of the wallpaper image copied to i3wm_wallpaper_image.
+      i3wm_wallpaper_image:
+        type: path
+        required: false
+        default: "{{ i3wm_config_dir }}/wallpaper.jpg"
+        description: Destination path for the wallpaper image on the managed host.
+      i3wm_screensaver:
+        type: bool
+        required: false
+        default: false
+        description: Whether to leave the X screensaver/DPMS enabled instead of disabling it.
+      i3wm_screensaver_time:
+        type: str
+        required: false
+        default: "90"
+        description: Idle time in seconds, passed to xautolock -time, before the lock screen triggers.
+      i3wm_xautolock:
+        type: bool
+        required: false
+        default: true
+        description: Whether to enable xautolock to lock the screen after i3wm_screensaver_time seconds of inactivity.
+      i3wm_lockscreen_image_local:
+        type: path
+        required: false
+        default: "files/lockscreen.jpg"
+        description: Path, relative to the role, of the lock screen image copied to i3wm_lockscreen_image.
+      i3wm_lockscreen_image:
+        type: path
+        required: false
+        default: "{{ i3wm_config_dir }}/lockscreen.jpg"
+        description: Destination path for the lock screen image on the managed host.
+      i3wm_gaps:
+        type: dict
+        required: false
+        description: Gaps between windows and screen edges.
+        options:
+          inner:
+            type: int
+            required: false
+            default: 6
+            description: Gap, in pixels, between windows.
+          outer:
+            type: int
+            required: false
+            default: 0
+            description: Gap, in pixels, between windows and the screen edge.
+      i3wm_borders:
+        type: dict
+        required: false
+        description: Window border appearance.
+        options:
+          default:
+            type: str
+            required: false
+            default: "normal"
+            description: Border style for tiled windows (e.g. normal, pixel, none).
+          default_floating:
+            type: str
+            required: false
+            default: "normal"
+            description: Border style for floating windows.
+          width:
+            type: int
+            required: false
+            default: 2
+            description: Border width in pixels.
+          hide_edge_borders:
+            type: str
+            required: false
+            default: "none"
+            description: Which borders touching the screen edge to hide (e.g. none, vertical, horizontal, both, smart).
+      i3wm_colors:
+        type: dict
+        required: false
+        description: Window decoration colors, one set per client state plus a shared background.
+        options:
+          focused:
+            type: dict
+            required: false
+            description: Colors for the focused window.
+            options:
+              border: {type: str, required: false, description: Border color.}
+              background: {type: str, required: false, description: Background color.}
+              text: {type: str, required: false, description: Text color.}
+              indicator: {type: str, required: false, description: Indicator color.}
+              child_border: {type: str, required: false, description: Child border color.}
+          focused_inactive:
+            type: dict
+            required: false
+            description: Colors for a focused window on an unfocused output.
+            options:
+              border: {type: str, required: false, description: Border color.}
+              background: {type: str, required: false, description: Background color.}
+              text: {type: str, required: false, description: Text color.}
+              indicator: {type: str, required: false, description: Indicator color.}
+              child_border: {type: str, required: false, description: Child border color.}
+          unfocused:
+            type: dict
+            required: false
+            description: Colors for unfocused windows.
+            options:
+              border: {type: str, required: false, description: Border color.}
+              background: {type: str, required: false, description: Background color.}
+              text: {type: str, required: false, description: Text color.}
+              indicator: {type: str, required: false, description: Indicator color.}
+              child_border: {type: str, required: false, description: Child border color.}
+          urgent:
+            type: dict
+            required: false
+            description: Colors for windows marked urgent.
+            options:
+              border: {type: str, required: false, description: Border color.}
+              background: {type: str, required: false, description: Background color.}
+              text: {type: str, required: false, description: Text color.}
+              indicator: {type: str, required: false, description: Indicator color.}
+              child_border: {type: str, required: false, description: Child border color.}
+          placeholder:
+            type: dict
+            required: false
+            description: Colors for placeholder windows.
+            options:
+              border: {type: str, required: false, description: Border color.}
+              background: {type: str, required: false, description: Background color.}
+              text: {type: str, required: false, description: Text color.}
+              indicator: {type: str, required: false, description: Indicator color.}
+              child_border: {type: str, required: false, description: Child border color.}
+          background:
+            type: str
+            required: false
+            description: Background color behind window contents before they draw.
+      i3wm_bar_colors:
+        type: dict
+        required: false
+        description: i3bar status bar colors.
+        options:
+          background: {type: str, required: false, description: Bar background color.}
+          statusline: {type: str, required: false, description: Status line text color.}
+          separator: {type: str, required: false, description: Separator color between status blocks.}
+          focused_workspace:
+            type: dict
+            required: false
+            description: Colors for the focused workspace button.
+            options:
+              border: {type: str, required: false, description: Border color.}
+              background: {type: str, required: false, description: Background color.}
+              text: {type: str, required: false, description: Text color.}
+          active_workspace:
+            type: dict
+            required: false
+            description: Colors for the active (but unfocused) workspace button.
+            options:
+              border: {type: str, required: false, description: Border color.}
+              background: {type: str, required: false, description: Background color.}
+              text: {type: str, required: false, description: Text color.}
+          inactive_workspace:
+            type: dict
+            required: false
+            description: Colors for inactive workspace buttons.
+            options:
+              border: {type: str, required: false, description: Border color.}
+              background: {type: str, required: false, description: Background color.}
+              text: {type: str, required: false, description: Text color.}
+          urgent_workspace:
+            type: dict
+            required: false
+            description: Colors for a workspace button with an urgent window.
+            options:
+              border: {type: str, required: false, description: Border color.}
+              background: {type: str, required: false, description: Background color.}
+              text: {type: str, required: false, description: Text color.}
+          binding_mode:
+            type: dict
+            required: false
+            description: Colors for the binding-mode indicator (e.g. resize mode).
+            options:
+              border: {type: str, required: false, description: Border color.}
+              background: {type: str, required: false, description: Background color.}
+              text: {type: str, required: false, description: Text color.}
+      i3wm_keybindings_exec:
+        type: list
+        elements: dict
+        required: false
+        default: []
+        description: Keybindings that exec an arbitrary command.
+        options:
+          key:
+            type: str
+            required: false
+            description: 'i3 key combination, e.g. "$mod+Return".'
+          exec: {type: str, required: false, description: Command to execute.}
+      i3wm_keybindings_focus:
+        type: list
+        elements: dict
+        required: false
+        description: Keybindings for moving window focus.
+        options:
+          key: {type: str, required: false, description: i3 key combination.}
+          action:
+            type: str
+            required: false
+            description: 'i3 command to bind, e.g. "focus up".'
+      i3wm_keybindings_move:
+        type: list
+        elements: dict
+        required: false
+        description: Keybindings for moving the focused container.
+        options:
+          key: {type: str, required: false, description: i3 key combination.}
+          action:
+            type: str
+            required: false
+            description: 'i3 command to bind, e.g. "move up".'
+      i3wm_keybindings_layout:
+        type: list
+        elements: dict
+        required: false
+        description: Keybindings for changing container layout.
+        options:
+          key: {type: str, required: false, description: i3 key combination.}
+          action:
+            type: str
+            required: false
+            description: 'i3 command to bind, e.g. "layout tabbed".'
+      i3wm_keybindings_system:
+        type: list
+        elements: dict
+        required: false
+        description: Keybindings for i3 system control (kill, restart, exit).
+        options:
+          key: {type: str, required: false, description: i3 key combination.}
+          action: {type: str, required: false, description: i3 command to bind.}
+      i3wm_keybindings_resize:
+        type: dict
+        required: false
+        description: Resize mode keybinding and its entry/exit key.
+        options:
+          enter_key:
+            type: str
+            required: false
+            description: i3 key combination that enters resize mode.
+          bindings:
+            type: list
+            elements: dict
+            required: false
+            description: Keybindings active while in resize mode.
+            options:
+              key: {type: str, required: false, description: i3 key combination.}
+              action:
+                type: str
+                required: false
+                description: 'i3 command to bind, e.g. "resize grow height 10 px or 10 ppt".'
+      i3wm_keybindings_quick_resize:
+        type: list
+        elements: dict
+        required: false
+        description: Keybindings for resizing the focused container without entering resize mode.
+        options:
+          key: {type: str, required: false, description: i3 key combination.}
+          action: {type: str, required: false, description: i3 command to bind.}
+      i3wm_keybindings_media:
+        type: dict
+        required: false
+        description: Keybindings for media/hardware keys, only bound when i3wm_enable_media_keys is true.
+        options:
+          volume_down: {type: dict, required: false, description: Volume-down keybinding., options: {key: {type: str, required: false}, action: {type: str, required: false}}}
+          volume_up: {type: dict, required: false, description: Volume-up keybinding., options: {key: {type: str, required: false}, action: {type: str, required: false}}}
+          volume_mute: {type: dict, required: false, description: Volume-mute keybinding., options: {key: {type: str, required: false}, action: {type: str, required: false}}}
+          mic_mute: {type: dict, required: false, description: Microphone-mute keybinding., options: {key: {type: str, required: false}, action: {type: str, required: false}}}
+          brightness_down: {type: dict, required: false, description: Brightness-down keybinding., options: {key: {type: str, required: false}, action: {type: str, required: false}}}
+          brightness_up: {type: dict, required: false, description: Brightness-up keybinding., options: {key: {type: str, required: false}, action: {type: str, required: false}}}
+      i3wm_workspaces:
+        type: list
+        elements: dict
+        required: false
+        description: Workspaces to define, each bound to $mod+<id> and $mod+Shift+<id>.
+        options:
+          workspace:
+            type: raw
+            required: false
+            description: Unused; present in the shipped default list purely as a visual label for each item.
+          id:
+            type: int
+            required: false
+            description: Workspace number, also used as the keybinding digit.
+          name:
+            type: str
+            required: false
+            description: Workspace display name.
+      i3wm_monitors:
+        type: list
+        elements: dict
+        required: false
+        default: []
+        description: Monitor layout and workspace-to-output assignment (see xrandr).
+        options:
+          monitor:
+            type: raw
+            required: false
+            description: Unused; present purely as a visual label for each item, matching the shipped example.
+          id:
+            type: int
+            required: false
+            description: Arbitrary identifier for the monitor entry.
+          output:
+            type: str
+            required: false
+            description: xrandr output name, e.g. "VGA-1".
+          mode:
+            type: str
+            required: false
+            description: xrandr resolution/mode, e.g. "1920x1080".
+          pos:
+            type: str
+            required: false
+            description: xrandr position, e.g. "0x0".
+          rotate:
+            type: str
+            required: false
+            description: xrandr rotation, e.g. "normal".
+          workspaces:
+            type: list
+            elements: int
+            required: false
+            description: Workspace IDs (i3wm_workspaces.id) bound to this output.
+      i3wm_applications:
+        type: list
+        elements: dict
+        required: false
+        default: []
+        description: Applications assigned to a workspace by window class, optionally started on login.
+        options:
+          application:
+            type: raw
+            required: false
+            description: Unused; present purely as a visual label for each item, matching the shipped example.
+          class:
+            type: str
+            required: false
+            description: X11 window class to match.
+          name:
+            type: str
+            required: false
+            description: Command to run when on_startup is true.
+          workspace:
+            type: int
+            required: false
+            description: Workspace ID (i3wm_workspaces.id) this application is assigned to.
+          on_startup:
+            type: bool
+            required: false
+            description: Whether to launch this application on i3 startup.
+      i3wm_run_on_startup:
+        type: list
+        elements: str
+        required: false
+        default: []
+        description: Arbitrary shell commands to run once on i3 startup.
+      i3wm_exec_always:
+        type: list
+        elements: str
+        required: false
+        default: []
+        description: i3 commands run via exec_always on every i3 reload/restart.
+      i3wm_i3blocks_colors:
+        type: dict
+        required: false
+        description: i3blocks status-bar block colors.
+        options:
+          primary_bg: {type: str, required: false, description: Primary block background color.}
+          secondary_bg: {type: str, required: false, description: Secondary block background color.}
+          accent_bg: {type: str, required: false, description: Accent block background color.}
+          text_color: {type: str, required: false, description: Block text color.}
+          separator_color: {type: str, required: false, description: Color of separators between blocks.}
