@@ -5,4 +5,4 @@ roles:
   - name: pluggero.nerdfonts
     src: https://github.com/pluggero/ansible-role-nerdfonts.git
     scm: git
-    version: 1.2.0
+    version: 1.4.0
