@@ -25,7 +25,11 @@
     },
     {
        "matchManagers": ["ansible-galaxy", "custom.regex"],
-       "matchPackageNames": ["pluggero/ansible-role-nerdfonts", "pluggero.nerdfonts"],
+       "matchPackageNames": [
+         "pluggero/ansible-role-nerdfonts",
+         "pluggero.nerdfonts",
+         "https://github.com/pluggero/ansible-role-nerdfonts.git"
+       ],
        "groupName": "nerdfonts"
     },
     {
@@ -67,7 +71,7 @@
         "/^meta/main\\.yml$/"
       ],
       "matchStrings": [
-        "- role: pluggero\\.nerdfonts\\s+version:\\s+(?<currentValue>[\\d\\.]+)"
+        "- role: pluggero\\.nerdfonts\\s+src:\\s+\\S+\\s+scm:\\s+git\\s+version:\\s+(?<currentValue>[\\d\\.]+)"
       ],
       "datasourceTemplate": "github-tags",
       "depNameTemplate": "pluggero/ansible-role-nerdfonts",
